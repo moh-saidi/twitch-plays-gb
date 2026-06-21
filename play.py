@@ -14,7 +14,7 @@ OVERLAY_PORT = 3000
 overlay = {
     'last_cmd': '', 'last_user': '', 'queue': 0,
     'countdown': int(CONFIG['interval']), 'connected': False, 'cmd_count': 0,
-    'interval': CONFIG['interval']
+    'interval': CONFIG['interval'], 'channel': CONFIG['channel'].lstrip('#')
 }
 olock = threading.Lock()
 

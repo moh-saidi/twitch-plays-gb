@@ -225,7 +225,7 @@ body::after{
 
   <div class="led-row">
     <div class="led"></div>
-    <div class="led-label">pixeldemocracy</div>
+    <div class="led-label" id="channelLabel">twitch</div>
   </div>
 </div>
 
@@ -257,6 +257,8 @@ setInterval(async()=>{
         });
       }
     }
+    // Update channel name from state
+    if(d.channel) document.getElementById('channelLabel').textContent=d.channel;
   }catch(e){}
 },300);
 </script>
