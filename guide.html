@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Twitch Plays — Controls Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gb-darkest: #0f380f;
+  --gb-dark: #306230;
+  --gb-light: #8bac0f;
+  --gb-lightest: #9bbc0f;
+  --bg: #0a0a0a;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:transparent;overflow:hidden;
+  font-family:'Press Start 2P',monospace;
+  color:var(--gb-light);
+  image-rendering:pixelated;
+  user-select:none;
+}
+
+/* CRT scan lines */
+body::after{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0px,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);
+  pointer-events:none;z-index:100;
+  animation:scan 4s linear infinite;
+}
+
+@keyframes scan{
+  from{background-position:0 0}
+  to{background-position:0 4px}
+}
+
+.container{
+  position:fixed;right:16px;top:50%;transform:translateY(-50%);
+  width:160px;
+  padding:14px 10px 12px;
+  background:rgba(10,10,10,0.88);
+  border:3px solid var(--gb-dark);
+  box-shadow:
+    0 0 0 1px var(--gb-lightest),
+    0 0 0 5px var(--gb-darkest),
+    inset 0 0 20px rgba(0,0,0,0.6),
+    0 4px 24px rgba(0,0,0,0.5);
+  pointer-events:none;z-index:50;
+}
+
+.header{
+  text-align:center;margin-bottom:10px;
+  padding-bottom:8px;
+  border-bottom:2px solid var(--gb-dark);
+  position:relative;
+}
+
+.header::after{
+  content:'';
+  position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);
+  width:6px;height:6px;
+  background:var(--gb-lightest);opacity:0.2;
+}
+
+.title{
+  font-size:7px;letter-spacing:2.5px;color:var(--gb-lightest);
+  text-transform:uppercase;
+  text-shadow:0 0 8px rgba(155,188,15,0.15);
+}
+
+.subtitle{
+  font-size:5px;color:var(--gb-dark);
+  margin-top:4px;letter-spacing:1px;
+}
+
+.controls{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+
+.btn-row{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 6px;
+  background:rgba(15,56,15,0.15);
+  border:1px solid transparent;
+  transition:border-color .15s,background .15s;
+  min-height:22px;
+}
+
+.btn-row:hover{
+  border-color:var(--gb-dark);
+  background:rgba(15,56,15,0.3);
+}
+
+.btn-icon{
+  width:20px;height:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--gb-lightest);
+  background:rgba(15,56,15,0.4);
+  border:2px solid var(--gb-dark);
+  flex-shrink:0;
+  line-height:1;
+}
+
+.btn-label{
+  font-size:5.5px;color:var(--gb-light);
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  line-height:1;
+}
+
+.divider{
+  border:none;height:2px;
+  background:repeating-linear-gradient(90deg,
+    var(--gb-dark) 0px,var(--gb-dark) 4px,
+    transparent 4px,transparent 8px
+  );
+  margin:6px 0 7px;
+}
+
+.footer{text-align:center}
+
+.footer-text{
+  font-size:5px;color:var(--gb-dark);
+  line-height:1.6;letter-spacing:0.5px;
+}
+
+.footer-highlight{
+  font-size:8px;color:var(--gb-lightest);
+  margin-top:5px;margin-bottom:3px;
+  text-shadow:0 0 8px rgba(155,188,15,0.2);
+  letter-spacing:1px;
+  animation:pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:1}
+  50%{opacity:0.4}
+}
+
+/* mini LED at bottom */
+.led-row{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  margin-top:6px;
+}
+
+.led{
+  width:5px;height:5px;
+  background:var(--gb-lightest);
+  box-shadow:0 0 4px var(--gb-lightest);
+  opacity:0.3;
+}
+
+.led-label{font-size:4px;color:var(--gb-dark);letter-spacing:1px}
+
+/* corner decorations like overlay */
+.corner-tl,.corner-tr,.corner-bl,.corner-br{
+  position:absolute;width:4px;height:4px;
+  background:var(--gb-lightest);opacity:0.12;
+}
+.corner-tl{top:-5px;left:-5px}
+.corner-tr{top:-5px;right:-5px}
+.corner-bl{bottom:-5px;left:-5px}
+.corner-br{bottom:-5px;right:-5px}
+
+@media(max-height:600px){
+  .container{width:140px;padding:10px 8px 8px}
+  .btn-row{min-height:18px;padding:3px 4px}
+  .btn-icon{width:16px;height:16px;font-size:7px}
+  .title{font-size:6px}
+  .controls{gap:2px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <span class="corner-tl"></span><span class="corner-tr"></span>
+  <span class="corner-bl"></span><span class="corner-br"></span>
+
+  <div class="header">
+    <div class="title">Controls</div>
+    <div class="subtitle">VOTE • PLAY • CONQUER</div>
+  </div>
+
+  <div class="controls" id="btn-list">
+    <div class="btn-row">
+      <div class="btn-icon">▲</div>
+      <div class="btn-label">Up</div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-icon">▼</div>
+      <div class="btn-label">Down</div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-icon">◀</div>
+      <div class="btn-label">Left</div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-icon">▶</div>
+      <div class="btn-label">Right</div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-icon">Ａ</div>
+      <div class="btn-label">A</div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-icon">Ｂ</div>
+      <div class="btn-label">B</div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-icon">▶▶</div>
+      <div class="btn-label">Start</div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-icon">◀◀</div>
+      <div class="btn-label">Select</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="footer">
+    <div class="footer-highlight">VOTE NOW</div>
+    <div class="footer-text">Type any command<br>in chat to vote!</div>
+  </div>
+
+  <div class="led-row">
+    <div class="led"></div>
+    <div class="led-label">pixeldemocracy</div>
+  </div>
+</div>
+
+<script>
+// Highlight last-executed button on the guide
+// Poll /state and highlight matching button
+let lastHighlight='';
+const icons={up:'▲',down:'▼',left:'◀',right:'▶',a:'Ａ',b:'Ｂ',start:'▶▶',select:'◀◀'};
+setInterval(async()=>{
+  try{
+    const d=await(await fetch('/state')).json();
+    const cmd=(d.last_cmd||'').toLowerCase();
+    if(cmd!==lastHighlight){
+      if(lastHighlight){
+        document.querySelectorAll('.btn-row').forEach(r=>{
+          r.style.borderColor='transparent';
+          r.style.background='rgba(15,56,15,0.15)';
+        });
+      }
+      lastHighlight=cmd;
+      if(cmd&&icons[cmd]){
+        const icon=icons[cmd];
+        document.querySelectorAll('.btn-row').forEach(r=>{
+          const ri=r.querySelector('.btn-icon');
+          if(ri&&ri.textContent===icon){
+            r.style.borderColor='var(--gb-lightest)';
+            r.style.background='rgba(155,188,15,0.12)';
+          }
+        });
+      }
+    }
+  }catch(e){}
+},300);
+</script>
+</body>
+</html>

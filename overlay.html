@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Twitch Plays — Pixel Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gb-darkest: #0f380f;
+  --gb-dark: #306230;
+  --gb-light: #8bac0f;
+  --gb-lightest: #9bbc0f;
+  --bg: #0a0a0a;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:transparent;overflow:hidden;
+  font-family:'Press Start 2P',monospace;
+  color:var(--gb-lightest);
+  image-rendering:pixelated;
+}
+
+/* CRT scan lines */
+body::after{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0px,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
+  pointer-events:none;z-index:100;
+  animation:scan 4s linear infinite;
+}
+
+@keyframes scan{
+  from{background-position:0 0}
+  to{background-position:0 4px}
+}
+
+/* CRT screen noise */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:99;opacity:0.3;
+}
+
+.container{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;
+  padding:10px 18px 10px 14px;
+  background:rgba(10,10,10,0.88);
+  border:3px solid var(--gb-dark);
+  box-shadow:
+    0 0 0 1px var(--gb-lightest),
+    0 0 0 5px var(--gb-darkest),
+    inset 0 0 20px rgba(0,0,0,0.6),
+    0 4px 24px rgba(0,0,0,0.5);
+  pointer-events:none;z-index:50;
+}
+
+.cmd-box{
+  text-align:center;min-width:96px;
+  padding:6px 10px 4px;
+  border:2px solid var(--gb-dark);
+  background:rgba(15,56,15,0.35);
+  position:relative;
+}
+
+.cmd-box::after{
+  content:'';
+  position:absolute;top:-6px;left:-6px;right:-6px;bottom:-6px;
+  border:1px solid rgba(155,188,15,0.06);
+  pointer-events:none;
+}
+
+.cmd-label{
+  font-size:6px;letter-spacing:2px;color:var(--gb-dark);
+  text-transform:uppercase;margin-bottom:3px;
+}
+
+#cmd{
+  font-size:30px;line-height:1.1;
+  color:var(--gb-lightest);
+  text-shadow:0 0 12px rgba(155,188,15,0.25);
+  transition:all .15s cubic-bezier(.34,1.56,.64,1);
+  min-height:33px;
+}
+
+#cmd.pop{
+  transform:scale(1.35);
+  text-shadow:0 0 24px rgba(155,188,15,0.6),0 0 48px rgba(155,188,15,0.2);
+}
+
+#user{
+  font-size:6px;color:var(--gb-light);
+  margin-top:4px;min-height:10px;line-height:1.3;
+  letter-spacing:0.5px;
+}
+
+#user b{color:var(--gb-lightest);font-weight:400}
+
+.mid{
+  flex:1;min-width:160px;
+  display:flex;flex-direction:column;gap:4px;
+}
+
+.bar-wrap{
+  position:relative;height:16px;
+  background:var(--gb-darkest);
+  border:2px solid var(--gb-dark);
+  image-rendering:pixelated;
+}
+
+.bar-fill{
+  height:100%;width:100%;
+  background:repeating-linear-gradient(90deg,
+    var(--gb-lightest) 0px,var(--gb-lightest) 5px,
+    var(--gb-light) 5px,var(--gb-light) 6px
+  );
+  transition:width .15s linear;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,0.08);
+}
+
+.bar-fill.low{
+  background:repeating-linear-gradient(90deg,
+    #8bac0f 0px,#8bac0f 5px,
+    #306230 5px,#306230 6px
+  );
+}
+
+.bar-fill.critical{
+  background:repeating-linear-gradient(90deg,
+    #5a3a0f 0px,#5a3a0f 5px,
+    #3a1a0f 5px,#3a1a0f 6px
+  );
+}
+
+.bar-info{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:7px;color:var(--gb-dark);margin-top:-1px;
+}
+
+.bar-info span:last-child{color:var(--gb-light);font-size:6px}
+
+.stats{display:flex;gap:8px;align-items:center}
+
+.stat-item{
+  text-align:center;
+  padding:5px 7px 3px;min-width:44px;
+  border:2px solid var(--gb-dark);
+  background:rgba(15,56,15,0.3);
+}
+
+.stat-num{font-size:13px;color:var(--gb-lightest);line-height:1}
+.stat-label{font-size:5px;color:var(--gb-dark);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+#dot{
+  width:7px;height:7px;margin-left:6px;
+  box-shadow:0 0 0 1px rgba(155,188,15,0.1);
+}
+
+#dot.on{background:var(--gb-lightest);box-shadow:0 0 8px var(--gb-lightest)}
+#dot.off{background:#3a0f0f;box-shadow:0 0 4px rgba(58,15,15,0.5)}
+
+/* corner decorations */
+.corner-tl,.corner-tr,.corner-bl,.corner-br{
+  position:absolute;width:4px;height:4px;
+  background:var(--gb-lightest);opacity:0.15;
+}
+.corner-tl{top:-5px;left:-5px}
+.corner-tr{top:-5px;right:-5px}
+.corner-bl{bottom:-5px;left:-5px}
+.corner-br{bottom:-5px;right:-5px}
+
+@media(max-width:700px){
+  .container{gap:8px;padding:8px 12px;flex-wrap:wrap}
+  .cmd-box{min-width:70px}
+  #cmd{font-size:20px;min-height:22px}
+  .mid{min-width:100px}
+  .stat-item{min-width:34px;padding:4px 5px 2px}
+  .stat-num{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <span class="corner-tl"></span><span class="corner-tr"></span>
+  <span class="corner-bl"></span><span class="corner-br"></span>
+
+  <div class="cmd-box">
+    <div class="cmd-label">Last Input</div>
+    <div id="cmd">---</div>
+    <div id="user"></div>
+  </div>
+
+  <div class="mid">
+    <div class="bar-wrap">
+      <div class="bar-fill" id="p"></div>
+    </div>
+    <div class="bar-info">
+      <span id="queue-label">-- votes</span>
+      <span id="countdown-label">--s</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-item">
+      <div class="stat-num" id="q">0</div>
+      <div class="stat-label">Queue</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="t">0</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+
+  <div id="dot" class="off"></div>
+</div>
+<script>
+let lc='';
+const btnIcons={up:'▲',down:'▼',left:'◀',right:'▶',a:'Ａ',b:'Ｂ',start:'▶▶',select:'◀◀'};
+
+setInterval(async()=>{
+  try{
+    const d=await(await fetch('/state')).json();
+    const el=document.getElementById('cmd');
+    const cmd=d.last_cmd||'';
+    const icon=btnIcons[cmd.toLowerCase()]||cmd||'---';
+    if(cmd&&cmd!==lc){
+      lc=cmd;
+      el.textContent=icon;
+      el.className='pop';
+      setTimeout(()=>el.className='',400);
+    }else if(!cmd&&!lc){
+      el.textContent='---';
+    }
+    document.getElementById('user').innerHTML=d.last_user?'by <b>'+d.last_user.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b>':'';
+
+    const q=d.queue||0;
+    document.getElementById('q').textContent=q;
+    document.getElementById('t').textContent=d.cmd_count||0;
+
+    const pct=Math.max(0,((d.interval-d.countdown)/d.interval)*100);
+    const bar=document.getElementById('p');
+    bar.style.width=pct+'%';
+    bar.className='bar-fill'+(pct<30?' low':'')+(pct<15?' critical':'');
+
+    document.getElementById('queue-label').textContent=q+' vote'+(q===1?'':'s');
+    document.getElementById('countdown-label').textContent=Math.max(0,d.countdown|0)+'s';
+
+    const dot=document.getElementById('dot');
+    dot.className=d.connected?'on':'off';
+  }catch(e){}
+},300);
+</script>
+</body>
+</html>
